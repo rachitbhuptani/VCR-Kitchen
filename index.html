@@ -1204,7 +1204,8 @@ function showGate(){
   var g=$("gate"); g.classList.remove("hidden"); setTimeout(function(){ $("gateInput").focus(); },50);
   if (PRIVATE){
     $("gateTitle").textContent = "Enter shop password";
-    $("gateAdv").classList.remove("hidden");
+    // relay settings stay hidden unless asked for with ?relay=1 or the relay can't be reached
+    if (params.get("relay")) $("gateAdv").classList.remove("hidden");
     var rc = relayCfg() || {};
     $("gateUrl").value = rc.url || PRIVATE_URL; $("gateUser").value = rc.user || PRIVATE_USER;
   }
@@ -1214,7 +1215,8 @@ function showGate(){
       if (!pass){ $("gateErr").textContent = "Type the password"; return; }
       $("gateErr").textContent = "Checking…"; $("gateBtn").disabled = true;
       var done = false, test = mqtt.connect(url, { clientId:"lkh-login-" + tabId, username:user, password:pass, clean:true, connectTimeout:10000, reconnectPeriod:0 });
-      var fail = function(msg){ if (done) return; done = true; try{ test.end(true); }catch(e){} $("gateBtn").disabled = false; $("gateErr").textContent = msg; };
+      var fail = function(msg){ if (done) return; done = true; try{ test.end(true); }catch(e){} $("gateBtn").disabled = false; $("gateErr").textContent = msg;
+        if (msg.indexOf("reach") >= 0) $("gateAdv").classList.remove("hidden"); };
       test.on("connect", function(){
         if (done) return; done = true; try{ test.end(true); }catch(e){}
         try{ localStorage.setItem(LS_RELAY, JSON.stringify({ url:url, user:user, pass:pass })); }catch(e){}

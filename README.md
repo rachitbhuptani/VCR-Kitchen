@@ -1,7 +1,7 @@
 # Lijjat Khaman House – kitchen display
 
-- Counter: `https://rachitbhuptani.github.io/VCR-Kitchen/#counter`
-- Kitchen TV: `https://rachitbhuptani.github.io/VCR-Kitchen/#kitchen`
+- Counter: `https://lkhops.lijjatkhaman.com/#counter`
+- Kitchen TV: `https://lkhops.lijjatkhaman.com/#kitchen`
 
 This page holds no passwords. Each device asks once for the shop password, which is checked by the private relay, and remembers it.
 The relay address is built into the page: it's not secret, because nothing can connect without the password.
