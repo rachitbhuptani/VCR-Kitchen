@@ -425,7 +425,7 @@ var DEFAULT_MENU = {
       {id:"khandvi", en:"Khandvi", hi:"खांडवी"},
       {id:"patra", en:"Patra", hi:"पात्रा"},
       {id:"fulvadi", en:"Fulvadi", hi:"फुलवड़ी"},
-      {id:"chatni", en:"Chatni", hi:"चटनी", color:"green"} ]},
+      {id:"chatni", en:"Chatni", hi:"चटनी"} ]},
     { id:"fried", en:"Fried", hi:"फ्राइड", items:[
       {id:"cheesecorn", en:"Cheese Corn", hi:"चीज़ कॉर्न"},
       {id:"chinese", en:"Chinese", hi:"चाइनीज़"},
@@ -534,7 +534,12 @@ function migrateMenu(){
     menu.mig.push("chatni");
     var has = allItems().some(function(i){ return i.id === "chatni"; });
     var farsan = menu.sections.filter(function(x){ return x.id === "farsan"; })[0] || menu.sections[0];
-    if (!has && farsan) farsan.items.push({ id:"chatni", en:"Chatni", hi:"चटनी", color:"green" });
+    if (!has && farsan) farsan.items.push({ id:"chatni", en:"Chatni", hi:"चटनी" });
+    save(LS_MENU, menu); publishMenu(); render();
+  }
+  if (menu.mig.indexOf("chatni-plain") < 0){   // Dec 22: Rachit wants Chatni in the normal colour
+    menu.mig.push("chatni-plain");
+    allItems().forEach(function(i){ if (i.id === "chatni") delete i.color; });
     save(LS_MENU, menu); publishMenu(); render();
   }
 }
