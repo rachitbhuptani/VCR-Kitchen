@@ -585,6 +585,7 @@ function longPress(it, b){
   sendAnnounce(it); flash(b); toast("Announcing " + it.en + " again"); tick();
 }
 function sendAnnounce(it){
+  if (BUZZER_ONLY){ pub(T_ANN, { id: it.id, at: now(), n: Math.random().toString(36).slice(2) }, false); return; }
   var v = voiceById(menu.voice), msg = { id: it.id, at: now(), n: Math.random().toString(36).slice(2) };
   if (!v.google || !gKey()){ pub(T_ANN, msg, false); return; }
   var sent = false;
@@ -704,7 +705,7 @@ function renderEditor(){
   var gk = el("input"); gk.id = "gkeyIn"; gk.type = "password"; gk.placeholder = "Google voice key (for the Google HD voices)"; gk.value = (window.__pendingKey != null ? window.__pendingKey : gKey()); gk.oninput = function(){ window.__pendingKey = gk.value; };
   vb.appendChild(el("h3",null,"Google voice key – saved on this device only"));
   vb.appendChild(gk);
-  box.appendChild(vb);
+  if (!BUZZER_ONLY) box.appendChild(vb);
   // change password
   var p = el("div","addbox");
   p.appendChild(el("h3",null,"Change password (optional)"));
@@ -890,6 +891,7 @@ function googleAudio(text, v){
     .then(function(b64){ try{ localStorage.setItem(ck, b64); }catch(e){} return b64; });
 }
 function prewarmGoogle(){
+  if (BUZZER_ONLY) return;
   var v = voiceById(menu.voice); if (!v.google || !gKey()) return;
   var items = allItems(), i = 0;
   (function next(){ if (i >= items.length) return; googleAudio(annText(items[i++]), v).then(next, function(){}); })();
@@ -905,7 +907,12 @@ function playB64El(b64){
   });
 }
 var queue = Promise.resolve();
+var BUZZER_ONLY = true;   // set false to bring the spoken Hindi announcement back
 function announce(it, voiceId, times, b64){
+  if (BUZZER_ONLY){   // Rachit asked (Dec 22): buzzer only, no spoken names – buzz twice
+    queue = queue.then(function(){ return chime().then(function(){ return wait(250); }).then(chime); }).catch(function(){});
+    return;
+  }
   var text = annText(it);
   var vid = voiceId || menu.voice || "std", n = times || REPEAT;
   var v = voiceById(vid);
@@ -980,7 +987,7 @@ function setupSoundGate(){
     unlockAudio(); gate.classList.add("hidden"); goFullscreen();
     startedAt = now(); presenceBeat(); updateSpeakerUI();
     if (first || (e && e.type === "keydown" && (e.key === "Enter" || e.keyCode === 13 || e.keyCode === 23))){
-      queue = queue.then(function(){ return chime().then(function(){ return speakOnce("आवाज़ चालू है", menu.voice); }); }).catch(function(){});
+      queue = queue.then(function(){ return BUZZER_ONLY ? chime() : chime().then(function(){ return speakOnce("आवाज़ चालू है", menu.voice); }); }).catch(function(){});
     }
   }
   document.addEventListener("keydown", onUserPress); document.addEventListener("click", onUserPress);
