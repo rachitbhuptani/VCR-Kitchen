@@ -7,6 +7,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#0f1422">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LKH Counter">
@@ -1310,6 +1313,11 @@ function start(){
   prune(); render(); setConn(false); connect();
   setInterval(tick, 1000);
   if (mode === "counter"){
+    // Counter faces customers: go full screen on the first touch when it runs in a normal Chrome tab
+    // (the installed app opens full screen by itself).
+    var installed = window.matchMedia && (matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches);
+    if (!installed) document.addEventListener("pointerdown", goFullscreen, true);
+    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function(){});
     setupTalk(); setTimeout(prewarmGoogle, 4000);
     $("editBtn").onclick = openEditor; $("edCancel").onclick = closeEditor; $("edSave").onclick = saveEditor;
     $("pwInput").addEventListener("keydown", function(e){ if (e.key==="Enter") $("pwOk").click(); });
