@@ -147,11 +147,13 @@
   .ctitle{font-family:var(--serif);font-size:28px;line-height:1.05;text-align:center;letter-spacing:.01em}
   .ctitle small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--yellow);margin-top:5px}
   .cright{display:flex;align-items:center;gap:14px}
-  .batt{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;color:rgba(255,255,255,.7)}
-  .batt i{position:relative;display:inline-block;width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px}
-  .batt i:after{content:"";position:absolute;right:-4px;top:2.5px;width:2px;height:4px;background:currentColor;border-radius:0 1px 1px 0}
-  .batt i b{position:absolute;left:1px;top:1px;bottom:1px;background:currentColor;border-radius:1px}
-  .batt.low{color:#ff8a7a} .batt.chg{color:#7ddc97}
+  .batt{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+        font-family:var(--sans);font-size:17px;font-weight:700;color:#fff;letter-spacing:.02em}
+  .batt i{position:relative;display:inline-block;width:28px;height:14px;border:2px solid currentColor;border-radius:4px}
+  .batt i:after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:4px;background:currentColor;border-radius:0 1px 1px 0}
+  .batt i b{position:absolute;left:1.5px;top:1.5px;bottom:1.5px;background:currentColor;border-radius:1px}
+  .batt.low{background:#d6402c;border-color:#d6402c;color:#fff}
+  .batt.chg{background:var(--green);border-color:var(--green);color:#fff}
   .cbottom{flex:none;display:flex;justify-content:center;padding:10px 20px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--cream)}
   .cbottom .talk{min-width:340px;justify-content:center;padding:14px 30px;font-size:18px}
   .talk.rec{background:#d63a2f;transform:scale(1.06);box-shadow:0 0 0 6px rgba(214,58,47,.25)}
@@ -602,7 +604,7 @@ function setupBattery(){
     var elB = $("cBatt");
     function show(){
       var pc = Math.round(bt.level * 100);
-      elB.innerHTML = "<i><b style=\"width:" + Math.max(2, Math.round(pc * 0.18)) + "px\"></b></i>" + (bt.charging ? "⚡" : "") + pc + "%";
+      elB.innerHTML = "<i><b style=\"width:" + Math.max(2, Math.round(pc * 0.21)) + "px\"></b></i>" + (bt.charging ? "⚡" : "") + pc + "%";
       elB.classList.remove("hidden"); elB.classList.toggle("chg", bt.charging); elB.classList.toggle("low", !bt.charging && pc <= 20);
       elB.title = bt.charging ? "Charging" : "Battery";
     }
