@@ -243,6 +243,17 @@
     .sec-title{margin:10px 2px 6px}
   }
 
+  /* ---------- counter on a tablet: tiles grow to fill the whole screen (fitCounter) ---------- */
+  #cScroll.fill{overflow:hidden;padding-bottom:10px}
+  #cScroll.fill .hint{padding-top:8px}
+  #cScroll.fill .grid{grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:var(--th)}
+  #cScroll.fill .item{min-height:0;padding:0 16px}
+  #cScroll.fill .item .en{font-size:var(--fen)}
+  #cScroll.fill .item .hi{font-size:var(--fhi)}
+  #cScroll.fill .item .cd{font-size:calc(var(--fhi) * .9)}
+  #cScroll.fill .sec-title{margin:10px 2px 8px}
+  #cScroll.fill .sec-title:first-child{margin-top:4px}
+
   /* ---------- special colour items (e.g. Chatni = green) ---------- */
   .item.c-green{background:#e6f2e8;border:2px solid var(--green)}
   .item.c-green .en{color:var(--green-d)}
@@ -567,8 +578,36 @@ function renderCounter(){
     box.appendChild(g);
   });
   box.appendChild(el("div","hint","Tap = call item / turn off  ·  Hold = announce again"));
-  tick();
+  fitCounter(); tick();
 }
+/* On a tablet-size screen make the tiles tall enough that the menu fills the screen with no scrolling.
+   Phones and small screens keep the normal scrolling layout. Works for any number of items. */
+function fitCounter(){
+  var box = $("cScroll"); if (!box || mode !== "counter") return;
+  box.classList.remove("fill");
+  var W = box.clientWidth, H = box.clientHeight;
+  if (W < 700 || H < 420) return;
+  var cs = getComputedStyle(box), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  var gap = 12, cols = Math.max(3, Math.min(8, Math.floor((W - padX + gap) / (200 + gap))));
+  box.style.setProperty("--cols", cols);
+  box.style.setProperty("--th", "100px"); box.style.setProperty("--fen", "24px"); box.style.setProperty("--fhi", "18px");
+  box.classList.add("fill");
+  var rows = 0, grids = box.querySelectorAll(".grid");
+  menu.sections.forEach(function(sec){ rows += Math.max(1, Math.ceil(sec.items.length / cols)); });
+  // height used by everything except the tile rows (titles, hint, padding)
+  var top = box.getBoundingClientRect().top, last = box.lastElementChild;
+  var content = last.getBoundingClientRect().bottom - top + box.scrollTop + parseFloat(cs.paddingBottom) + 4;
+  var tilesNow = 0; Array.prototype.forEach.call(grids, function(g){ tilesNow += g.getBoundingClientRect().height; });
+  var other = content - tilesNow;
+  var gapsInside = 0; Array.prototype.forEach.call(grids, function(g, i){ var n = Math.max(1, Math.ceil(menu.sections[i].items.length / cols)); gapsInside += (n - 1) * gap; });
+  var th = Math.floor((H - other - gapsInside - 2) / rows);
+  if (th < 84){ box.classList.remove("fill"); return; }      // too many items to fit: keep scrolling layout
+  th = Math.min(th, 360);
+  var tw = (W - padX - (cols - 1) * gap) / cols;
+  var fen = Math.round(Math.max(22, Math.min(th * 0.24, tw * 0.115, 40)));
+  box.style.setProperty("--th", th + "px"); box.style.setProperty("--fen", fen + "px"); box.style.setProperty("--fhi", Math.round(fen * 0.72) + "px");
+}
+window.addEventListener("resize", function(){ clearTimeout(window.__fitT); window.__fitT = setTimeout(fitCounter, 150); });
 function bindPress(b, it){
   var timer = null, longFired = false;
   function start(e){ longFired = false; clearTimeout(timer);
